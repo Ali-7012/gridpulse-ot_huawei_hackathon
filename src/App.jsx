@@ -393,7 +393,7 @@ function TriageBody({ triage }) {
 
       <div>
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Playbook · {playbook.layer === 'none' ? 'no action' : `${playbook.layer} layer`}
+          Playbook · {playbook.layer === 'none' ? 'no action' : (playbook.layer === 'compound' ? 'compound · network first' : `${playbook.layer} layer`)}
         </h3>
         <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-xs text-slate-300">
           {playbook.steps.map((s, i) => (

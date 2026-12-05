@@ -8,7 +8,7 @@
 //  3. Freshness: gaps between samples. Evidence only (never triggers a class alone), corroborates network faults.
 //  4. Cross-layer correlation: network layer = latency/loss/RTUs, physical layer = temp/voltage/load.
 //     Both active → compound. Otherwise the active layer wins.
-import { getPlaybook } from './playbooks'
+import { getPlaybook } from './playbooks.js'
 
 const ACTIVE = 0.5 // score at which a metric counts as contributing
 const EXPECTED_TICK_MS = 2000

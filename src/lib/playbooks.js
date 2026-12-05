@@ -38,7 +38,7 @@ const PHYSICAL = {
 }
 
 const COMPOUND = {
-  layer: 'network',
+  layer: 'compound',
   steps: [
     'Restore visibility first: telemetry is degraded, so equipment readings may be stale or incomplete.',
     'Run the network checks below to recover the SCADA path to SS-01.',
