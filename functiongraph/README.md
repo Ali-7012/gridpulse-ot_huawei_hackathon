@@ -38,10 +38,23 @@ python functiongraph/test_local.py
    - Security authentication: **None** (the dashboard has no login; the endpoint receives only telemetry samples)
    - Backend type: FunctionGraph, request path e.g. `/gridpulse/triage`
    - Publish the API to a release environment (e.g. `RELEASE`).
-5. **CORS** — the handler already returns `Access-Control-Allow-Origin: *`, `Allow-Methods: POST, OPTIONS` and
-   `Allow-Headers: Content-Type` on every response and answers `OPTIONS` with 204. In APIG, either add an `OPTIONS`
-   API for the same path (backend = this function) or enable **CORS** on the API. For production you may restrict
-   the origin to your OBS static-website domain.
+5. **CORS (must allow every origin that hosts the dashboard).** Origins to allow — scheme + host only, no path, no trailing slash:
+   - your **custom OBS domain**: `https://gridpulse.<yourdomain>` (see `deploy/obs/README.md`)
+   - the **GitHub Pages backup**: `https://ali-7012.github.io` (the repo path `/gridpulse-ot` is *not* part of an origin)
+   - local development: `http://localhost:5173` (Vite dev) and `http://localhost:4173` (`npm run preview`)
+
+   The handler already answers every request (including `OPTIONS`, 204) with `Access-Control-Allow-Origin: *`,
+   `Allow-Methods: POST, OPTIONS`, `Allow-Headers: Content-Type`, so **all of the above work as-is**. In APIG either add an `OPTIONS`
+   API for the same path (backend = this function) or enable **CORS** on the API. If you later restrict APIG's CORS to specific origins,
+   list exactly the origins above (a response can carry only one `Allow-Origin`, so an allow-list must be matched per request).
+   **Check it** (replace the URL; expect `204` and the three `Access-Control-Allow-*` headers for each origin):
+   ```powershell
+   foreach ($o in 'https://gridpulse.<yourdomain>','https://ali-7012.github.io','http://localhost:5173') {
+     curl.exe -s -i -X OPTIONS "<APIG_URL>" -H "Origin: $o" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type"
+   }
+   ```
+   If preflight succeeds but the dashboard still shows `engine: local`, open the browser DevTools Network tab: a CORS error there
+   means APIG (not the handler) is stripping or not adding the headers. The dashboard is HTTPS-only for production, so the APIG URL must be `https://`.
 6. **Copy the APIG URL** (the *Invocation URL* shown on the trigger, e.g. `https://<id>.apig.<region>.huaweicloudapis.com/gridpulse/triage`)
    into the project's `.env` (git-ignored):
    ```
