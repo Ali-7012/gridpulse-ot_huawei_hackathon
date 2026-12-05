@@ -11,6 +11,7 @@
 import { getPlaybook } from './playbooks.js'
 
 const ACTIVE = 0.5 // score at which a metric counts as contributing
+const PHYS_EARLY = 0.3 // physical activation level while a network fault is active
 const EXPECTED_TICK_MS = 2000
 const NOMINAL_KV = 13.8
 
@@ -62,6 +63,11 @@ export function localClassify(sample, window) {
   const tempRate = (cur.temp - ref.temp) / span // °C per tick
   if (tempRate > 0) scores.temp = Math.max(scores.temp, clamp01(tempRate / 6))
   if (tempRate <= -2) scores.temp *= 0.5
+  // Onset: a fast rise in latency / loss is evidence before the absolute warning band is reached.
+  const latRate = (cur.latency - ref.latency) / span // ms per tick
+  const lossRate = (cur.loss - ref.loss) / span // % per tick
+  if (latRate > 0) scores.latency = Math.max(scores.latency, clamp01(latRate / 40))
+  if (lossRate > 0) scores.loss = Math.max(scores.loss, clamp01(lossRate / 3))
   if (ref.latency > 0 && cur.latency < ref.latency * 0.6) scores.latency *= 0.4
   if (ref.loss > 0 && cur.loss < ref.loss * 0.6) scores.loss *= 0.4
 
@@ -72,7 +78,10 @@ export function localClassify(sample, window) {
   if (net >= 0.3) net = clamp01(net + 0.1 * scores.freshness) // stale data corroborates a network fault
 
   const netActive = net >= ACTIVE
-  const physActive = phys >= ACTIVE
+  // Cross-layer correlation: while a network fault is active, telemetry may lag and a developing equipment
+  // fault is easy to miss, so the physical layer activates at the lower early-warning level.
+  const physThr = netActive ? PHYS_EARLY : ACTIVE
+  const physActive = phys >= physThr
 
   let faultClass
   let confidence
@@ -81,8 +90,8 @@ export function localClassify(sample, window) {
     network: ['latency', 'loss', 'rtus'],
     physical: ['temp', 'voltage', 'load'],
   }
-  const pick = (keys) =>
-    keys.filter((k) => scores[k] >= ACTIVE).sort((a, b) => scores[b] - scores[a])
+  const thr = (k) => (layerKeys.physical.includes(k) ? physThr : ACTIVE)
+  const pick = (keys) => keys.filter((k) => scores[k] >= thr(k)).sort((a, b) => scores[b] - scores[a])
 
   if (netActive && physActive) {
     faultClass = 'compound'

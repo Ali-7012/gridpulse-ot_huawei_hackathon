@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "seed": 2026,
+    "python": "3.12.10",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "data_file": "data\\gridpulse_labelled.csv",
+    "ground_truth": "fault injected into the simulator at that tick (not the rule engine's output)",
+    "rule_engine": "functiongraph/index.py local_classify (mirror of src/lib/localEngine.js)"
+  },
+  "data": {
+    "rows": 4942,
+    "episodes": 100,
+    "label_counts": {
+      "normal": 1226,
+      "network": 1933,
+      "physical": 834,
+      "compound": 949
+    },
+    "train_rows": 3674,
+    "test_rows": 1268,
+    "train_episodes": 75,
+    "test_episodes": 25,
+    "test_label_counts": {
+      "normal": 424,
+      "network": 456,
+      "physical": 113,
+      "compound": 275
+    },
+    "test_phase_counts": {
+      "steady": 1045,
+      "onset": 112,
+      "transition": 111
+    },
+    "split": "GroupShuffleSplit by episode, test_size=0.25"
+  },
+  "model": {
+    "type": "RandomForestClassifier",
+    "params": {
+      "n_estimators": 200,
+      "max_depth": 12,
+      "min_samples_leaf": 3,
+      "class_weight": "balanced",
+      "random_state": 2026,
+      "n_jobs": 1
+    },
+    "features": [
+      "temp",
+      "voltage_dev_pct",
+      "load",
+      "latency",
+      "loss",
+      "rtus",
+      "temp_rate2",
+      "latency_delta2",
+      "loss_delta2",
+      "max_gap_ms"
+    ],
+    "feature_importances": {
+      "latency": 0.22612128771870021,
+      "load": 0.2160678848574722,
+      "loss": 0.17537302458664839,
+      "temp": 0.14506277380986463,
+      "voltage_dev_pct": 0.06886986262531215,
+      "temp_rate2": 0.06550014742034785,
+      "latency_delta2": 0.045501585219455895,
+      "rtus": 0.0286873033678181,
+      "loss_delta2": 0.028536271043247786,
+      "max_gap_ms": 0.00027985935113285666
+    },
+    "grouped_5fold_macro_f1": {
+      "folds": [
+        0.9769199948292739,
+        0.9813946524302702,
+        0.9844259837970615,
+        0.9782817631912433,
+        0.9753349057897036
+      ],
+      "mean": 0.9792714600075106,
+      "std": 0.0032582943066406123
+    }
+  },
+  "test": {
+    "model": {
+      "n": 1268,
+      "accuracy": 0.9850157728706624,
+      "macro": {
+        "precision": 0.9841806137170588,
+        "recall": 0.9829406357162507,
+        "f1": 0.9835543468090195
+      },
+      "per_class": {
+        "normal": {
+          "precision": 0.9858823529411764,
+          "recall": 0.9882075471698113,
+          "f1": 0.9870435806831567,
+          "support": 424
+        },
+        "network": {
+          "precision": 0.9868131868131869,
+          "recall": 0.9846491228070176,
+          "f1": 0.9857299670691547,
+          "support": 456
+        },
+        "physical": {
+          "precision": 0.9821428571428571,
+          "recall": 0.9734513274336283,
+          "f1": 0.9777777777777777,
+          "support": 113
+        },
+        "compound": {
+          "precision": 0.9818840579710145,
+          "recall": 0.9854545454545455,
+          "f1": 0.9836660617059891,
+          "support": 275
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "normal",
+          "network",
+          "physical",
+          "compound"
+        ],
+        "rows_true_cols_pred": [
+          [
+            419,
+            3,
+            1,
+            1
+          ],
+          [
+            3,
+            449,
+            1,
+            3
+          ],
+          [
+            2,
+            0,
+            110,
+            1
+          ],
+          [
+            1,
+            3,
+            0,
+            271
+          ]
+        ]
+      }
+    },
+    "rules": {
+      "n": 1268,
+      "accuracy": 0.8966876971608833,
+      "macro": {
+        "precision": 0.9300649273394886,
+        "recall": 0.8508176470126119,
+        "f1": 0.8783489006846217
+      },
+      "per_class": {
+        "normal": {
+          "precision": 0.9157427937915743,
+          "recall": 0.9740566037735849,
+          "f1": 0.944,
+          "support": 424
+        },
+        "network": {
+          "precision": 0.8327137546468402,
+          "recall": 0.9824561403508771,
+          "f1": 0.9014084507042254,
+          "support": 456
+        },
+        "physical": {
+          "precision": 0.9770114942528736,
+          "recall": 0.7522123893805309,
+          "f1": 0.85,
+          "support": 113
+        },
+        "compound": {
+          "precision": 0.9947916666666666,
+          "recall": 0.6945454545454546,
+          "f1": 0.8179871520342612,
+          "support": 275
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "normal",
+          "network",
+          "physical",
+          "compound"
+        ],
+        "rows_true_cols_pred": [
+          [
+            413,
+            9,
+            2,
+            0
+          ],
+          [
+            7,
+            448,
+            0,
+            1
+          ],
+          [
+            28,
+            0,
+            85,
+            0
+          ],
+          [
+            3,
+            81,
+            0,
+            191
+          ]
+        ]
+      }
+    },
+    "model_settled_only": {
+      "n": 691,
+      "accuracy": 1.0,
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_class": {
+        "normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 255
+        },
+        "network": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 244
+        },
+        "physical": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 60
+        },
+        "compound": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 132
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "normal",
+          "network",
+          "physical",
+          "compound"
+        ],
+        "rows_true_cols_pred": [
+          [
+            255,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            244,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            60,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            132
+          ]
+        ]
+      }
+    },
+    "rules_settled_only": {
+      "n": 691,
+      "accuracy": 0.9913169319826338,
+      "macro": {
+        "precision": 0.994,
+        "recall": 0.9941176470588236,
+        "f1": 0.993987372276846
+      },
+      "per_class": {
+        "normal": {
+          "precision": 1.0,
+          "recall": 0.9764705882352941,
+          "f1": 0.9880952380952381,
+          "support": 255
+        },
+        "network": {
+          "precision": 0.976,
+          "recall": 1.0,
+          "f1": 0.9878542510121457,
+          "support": 244
+        },
+        "physical": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 60
+        },
+        "compound": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 132
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "normal",
+          "network",
+          "physical",
+          "compound"
+        ],
+        "rows_true_cols_pred": [
+          [
+            249,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            244,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            60,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            132
+          ]
+        ]
+      }
+    },
+    "settled_definition": "phase == steady and severity == 1.0 (>=3 ticks after the last injection change, full-severity fault)",
+    "breakdown_accuracy": {
+      "by_phase": {
+        "steady": {
+          "n": 1045,
+          "model": 1.0,
+          "rules": 0.9157894736842105
+        },
+        "transition": {
+          "n": 111,
+          "model": 0.9279279279279279,
+          "rules": 0.8738738738738738
+        },
+        "onset": {
+          "n": 112,
+          "model": 0.9017857142857143,
+          "rules": 0.7410714285714286
+        }
+      },
+      "by_severity": {
+        "borderline (<1.0)": {
+          "n": 430,
+          "model": 0.9790697674418605,
+          "rules": 0.7511627906976744
+        },
+        "full (1.0)": {
+          "n": 838,
+          "model": 0.9880668257756563,
+          "rules": 0.9713603818615751
+        }
+      }
+    }
+  },
+  "physical_misclassified_as_network": {
+    "model": {
+      "count": 0,
+      "of_physical_rows": 113,
+      "rate": 0.0,
+      "examples": []
+    },
+    "rules": {
+      "count": 0,
+      "of_physical_rows": 113,
+      "rate": 0.0,
+      "examples": []
+    }
+  },
+  "model_vs_rules": {
+    "agreement_rate": 0.8982649842271293,
+    "disagreements": 129,
+    "both_correct": 1130,
+    "only_model_correct": 119,
+    "only_rules_correct": 7,
+    "both_wrong": 12
+  }
+}

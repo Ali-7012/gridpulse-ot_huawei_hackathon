@@ -44,3 +44,9 @@ Everything is seeded (`--seed 2026`), so reruns give identical data and results 
   the costly error of sending a crew to the wrong layer.
 * The deployed FunctionGraph handler uses the deterministic rules. This folder is where thresholds or a model are
   evaluated; adopting a learned model would be a separate, explicit change.
+
+## Phase 2d — tuning the rule engine
+`baseline_engine_v1.py` is a **frozen copy** of the handler before tuning, kept only so `train.py` can report before/after
+(`results.json → tuning_2d`, `rules_before_2d`). `results_before_2d.json` is the untouched output of the pre-tuning run.
+The rules were tuned after reading the seed-2026 results, so `train.py` also evaluates on a **fresh seed (777)** that was
+never used for tuning or training (`results.json → validation_fresh_seed`) — treat that as the fairer number.

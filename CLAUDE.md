@@ -106,15 +106,15 @@ Response:
 | loss | band(loss, 0.5, 1, 5) |
 | rtus | 12→0, 11→0.5, 10→0.75, ≤9→1 |
 
-**Rate of change.** `tempRate = (cur.temp − ref.temp)/span` °C/tick. If >0: `temp = max(temp, clamp01(tempRate/6))` (catches a fast rise before 85 °C). If ≤ −2: `temp *= 0.5`. Recovery discount: if `ref.latency > 0` and `cur.latency < 0.6·ref.latency` → `latency *= 0.4`; same for `loss`.
+**Rate of change.** `tempRate = (cur.temp − ref.temp)/span` °C/tick. If >0: `temp = max(temp, clamp01(tempRate/6))` (catches a fast rise before 85 °C). If ≤ −2: `temp *= 0.5`. **Onset (Phase 2d):** `latRate = (cur.latency − ref.latency)/span` ms/tick and `lossRate = (cur.loss − ref.loss)/span` %/tick; if >0: `latency = max(latency, clamp01(latRate/40))`, `loss = max(loss, clamp01(lossRate/3))` (a fast rise counts before the warning band is reached). Recovery discount: if `ref.latency > 0` and `cur.latency < 0.6·ref.latency` → `latency *= 0.4`; same for `loss`.
 
 **Freshness.** Over the last 5 window entries take the largest `ts` gap; `freshness = band(maxGap_ms, 2000, 4000, 8000)`. Freshness is *evidence only*: it never triggers a class alone (a throttled browser tab would cause false alarms). It only corroborates: if the network score ≥ 0.3, `net = clamp01(net + 0.1·freshness)`.
 
-**Cross-layer correlation / class.** `net = max(latency, loss, rtus)` (+ freshness bonus above); `phys = max(temp, voltage, load)`. A layer is active at ≥ 0.5. Both active → `compound`; only net → `network`; only phys → `physical`; neither → `normal`.
+**Cross-layer correlation / class.** `net = max(latency, loss, rtus)` (+ freshness bonus above); `phys = max(temp, voltage, load)`. A layer is active at ≥ 0.5. **Phase 2d:** while the network layer is active the physical layer activates at the lower early-warning level `0.3` (instead of 0.5), and physical metrics ≥ 0.3 are listed as contributing. Both active → `compound`; only net → `network`; only phys → `physical`; neither → `normal`.
 
 **Confidence** (clamped 0.5–0.99, rounded to 2 dp): compound `0.5 + 0.45·min(net,phys)`; network `0.55 + 0.4·net − 0.3·phys`; physical `0.55 + 0.4·phys − 0.3·net`; normal `0.6 + 0.4·(1 − 2·max(net,phys))`.
 
-**Contributing** = metrics of the active layer(s) with score ≥ 0.5, sorted by score descending (ties keep order latency, loss, rtus, temp, voltage, load); empty for normal. All scores in the response are rounded to 2 dp.
+**Contributing** = metrics of the active layer(s) with score ≥ 0.5 (physical metrics ≥ 0.3 when the network layer is active), sorted by score descending (ties keep order latency, loss, rtus, temp, voltage, load); empty for normal. All scores in the response are rounded to 2 dp.
 
 ## Roadmap
 - [x] **Phase 1** — Tailwind v4 setup, header, KPI cards, live chart, 4 fault buttons, triage placeholder.
@@ -126,6 +126,7 @@ Response:
   - UI: triage panel (class, confidence bar, contributing metrics, summary, playbook with copyable CLI) + incident audit log (timestamped class changes, scenario injections).
 - [x] **Phase 2b (local)** — `functiongraph/index.py`: Python 3.9 `handler(event, context)` implementing the same contract + logic as `localEngine.js`, returning APIG-style `{statusCode, headers (incl. CORS), body}`. Plus `functiongraph/test_local.py` that runs all 4 scenarios through the handler and prints results. No external dependencies.
 - [x] **Phase 2c (local)** — `modelarts/`: a notebook/script that generates labelled data from the simulator scenarios and fits/evaluates thresholds or a small classifier (report real precision/recall — never invent numbers). Runnable locally now; re-run on ModelArts once access is available.
+- [x] **Phase 2d (local)** — rule-engine tuning from `modelarts/results.json` findings: onset (rate of latency/loss rise) and compound detection (physical early-warning level 0.3 during a network fault). Mirrored in `localEngine.js` + `functiongraph/index.py`; fixtures regenerated; before/after in `modelarts/results.json → tuning_2d`.
 - [ ] **Phase 3 (Huawei Cloud, once access is granted)** — create FunctionGraph function (Python 3.9) from `functiongraph/index.py` + APIG HTTP trigger; set `VITE_HUAWEI_FG_URL` in `.env`; `npm run build`; upload `dist/` to OBS bucket with static website hosting; verify CORS end-to-end; run the ModelArts notebook on ModelArts; screenshot each service for the submission.
 - [ ] **Phase 4** — record demo video, update entry form links.
 

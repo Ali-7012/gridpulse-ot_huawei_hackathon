@@ -14,6 +14,7 @@ import json
 import math
 
 ACTIVE = 0.5          # score at which a metric counts as contributing
+PHYS_EARLY = 0.3      # physical activation level while a network fault is active
 EXPECTED_TICK_MS = 2000
 NOMINAL_KV = 13.8
 MAX_WINDOW = 20
@@ -167,6 +168,13 @@ def local_classify(sample, window):
         scores["temp"] = max(scores["temp"], _clamp01(temp_rate / 6))
     if temp_rate <= -2:
         scores["temp"] *= 0.5
+    # Onset: a fast rise in latency / loss is evidence before the absolute warning band is reached.
+    lat_rate = (cur["latency"] - ref["latency"]) / span  # ms per tick
+    loss_rate = (cur["loss"] - ref["loss"]) / span  # % per tick
+    if lat_rate > 0:
+        scores["latency"] = max(scores["latency"], _clamp01(lat_rate / 40))
+    if loss_rate > 0:
+        scores["loss"] = max(scores["loss"], _clamp01(loss_rate / 3))
     if ref["latency"] > 0 and cur["latency"] < ref["latency"] * 0.6:
         scores["latency"] *= 0.4
     if ref["loss"] > 0 and cur["loss"] < ref["loss"] * 0.6:
@@ -180,11 +188,17 @@ def local_classify(sample, window):
         net = _clamp01(net + 0.1 * scores["freshness"])  # stale data corroborates, never triggers
 
     net_active = net >= ACTIVE
-    phys_active = phys >= ACTIVE
+    # Cross-layer correlation: while a network fault is active, a developing equipment fault is easy to miss,
+    # so the physical layer activates at the lower early-warning level.
+    phys_thr = PHYS_EARLY if net_active else ACTIVE
+    phys_active = phys >= phys_thr
 
     def pick(keys):
         # stable sort, score descending (ties keep key order, as in JS)
-        return sorted([k for k in keys if scores[k] >= ACTIVE], key=lambda k: -scores[k])
+        return sorted(
+            [k for k in keys if scores[k] >= (phys_thr if k in LAYER_KEYS["physical"] else ACTIVE)],
+            key=lambda k: -scores[k],
+        )
 
     if net_active and phys_active:
         fault_class = "compound"

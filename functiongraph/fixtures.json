@@ -201,13 +201,13 @@
    "expected": {
     "engine": "local",
     "fault_class": "normal",
-    "confidence": 0.99,
+    "confidence": 0.95,
     "scores": {
      "temp": 0.02,
      "voltage": 0,
      "load": 0,
-     "latency": 0,
-     "loss": 0,
+     "latency": 0.05,
+     "loss": 0.07,
      "rtus": 0,
      "freshness": 0
     },
@@ -1316,8 +1316,8 @@
      "temp": 0.07,
      "voltage": 0,
      "load": 0,
-     "latency": 0,
-     "loss": 0,
+     "latency": 0.01,
+     "loss": 0.07,
      "rtus": 0,
      "freshness": 0
     },
@@ -1982,16 +1982,16 @@
      "temp": 0,
      "voltage": 0,
      "load": 0,
-     "latency": 0.98,
+     "latency": 1,
      "loss": 1,
      "rtus": 0,
      "freshness": 0
     },
     "contributing": [
-     "loss",
-     "latency"
+     "latency",
+     "loss"
     ],
-    "summary": "Network layer fault: packet loss, WAN latency degraded while substation equipment readings are normal.",
+    "summary": "Network layer fault: WAN latency, packet loss degraded while substation equipment readings are normal.",
     "playbook": {
      "layer": "network",
      "steps": [
@@ -4347,13 +4347,13 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.86,
+    "confidence": 0.85,
     "scores": {
      "temp": 0.77,
      "voltage": 0,
      "load": 0.47,
-     "latency": 0,
-     "loss": 0,
+     "latency": 0.01,
+     "loss": 0.03,
      "rtus": 0,
      "freshness": 0
     },
@@ -5036,12 +5036,12 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.81,
+    "confidence": 0.8,
     "scores": {
      "temp": 0.57,
      "voltage": 0,
      "load": 0.65,
-     "latency": 0,
+     "latency": 0.03,
      "loss": 0,
      "rtus": 0,
      "freshness": 0
@@ -5266,13 +5266,13 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.82,
+    "confidence": 0.81,
     "scores": {
      "temp": 0.66,
      "voltage": 0,
      "load": 0.66,
-     "latency": 0,
-     "loss": 0,
+     "latency": 0.01,
+     "loss": 0.03,
      "rtus": 0,
      "freshness": 0
     },
@@ -5496,13 +5496,13 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.85,
+    "confidence": 0.83,
     "scores": {
      "temp": 0.74,
      "voltage": 0,
      "load": 0.7,
      "latency": 0,
-     "loss": 0,
+     "loss": 0.07,
      "rtus": 0,
      "freshness": 0
     },
@@ -7648,16 +7648,16 @@
      "temp": 0,
      "voltage": 0,
      "load": 0,
-     "latency": 0.84,
+     "latency": 1,
      "loss": 1,
      "rtus": 0,
      "freshness": 0
     },
     "contributing": [
-     "loss",
-     "latency"
+     "latency",
+     "loss"
     ],
-    "summary": "Network layer fault: packet loss, WAN latency degraded while substation equipment readings are normal.",
+    "summary": "Network layer fault: WAN latency, packet loss degraded while substation equipment readings are normal.",
     "playbook": {
      "layer": "network",
      "steps": [
@@ -8838,12 +8838,12 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.76,
+    "confidence": 0.75,
     "scores": {
      "temp": 0.52,
      "voltage": 0,
      "load": 0.12,
-     "latency": 0,
+     "latency": 0.03,
      "loss": 0,
      "rtus": 0,
      "freshness": 0
@@ -9067,13 +9067,13 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.95,
+    "confidence": 0.94,
     "scores": {
      "temp": 1,
      "voltage": 0,
      "load": 0.33,
-     "latency": 0,
-     "loss": 0,
+     "latency": 0.01,
+     "loss": 0.05,
      "rtus": 0,
      "freshness": 0
     },
@@ -9296,13 +9296,13 @@
    "expected": {
     "engine": "local",
     "fault_class": "physical",
-    "confidence": 0.87,
+    "confidence": 0.85,
     "scores": {
      "temp": 0.8,
      "voltage": 0,
      "load": 0.43,
      "latency": 0,
-     "loss": 0,
+     "loss": 0.08,
      "rtus": 0,
      "freshness": 0
     },
@@ -9530,7 +9530,7 @@
      "temp": 0.63,
      "voltage": 0,
      "load": 0.51,
-     "latency": 0,
+     "latency": 0.01,
      "loss": 0,
      "rtus": 0,
      "freshness": 0
@@ -15091,8 +15091,8 @@
      "temp": 0.17,
      "voltage": 0,
      "load": 0.11,
-     "latency": 0,
-     "loss": 0,
+     "latency": 0.04,
+     "loss": 0.07,
      "rtus": 0,
      "freshness": 0
     },
@@ -15751,32 +15751,32 @@
    },
    "expected": {
     "engine": "local",
-    "fault_class": "network",
-    "confidence": 0.82,
+    "fault_class": "compound",
+    "confidence": 0.69,
     "scores": {
      "temp": 0.35,
      "voltage": 0,
      "load": 0.42,
-     "latency": 0.9,
+     "latency": 1,
      "loss": 1,
      "rtus": 0,
      "freshness": 0
     },
     "contributing": [
+     "latency",
      "loss",
-     "latency"
+     "load",
+     "temp"
     ],
-    "summary": "Network layer fault: packet loss, WAN latency degraded while substation equipment readings are normal.",
+    "summary": "Compound fault: network (WAN latency, packet loss) and equipment (load, transformer temperature) both abnormal. Restore visibility first.",
     "playbook": {
-     "layer": "network",
+     "layer": "compound",
      "steps": [
-      "Confirm the alarm is network-side: transformer temperature, bus voltage and load are within normal bands.",
-      "Log in to the SS-01 gateway and check physical/link state and error counters on the WAN uplink.",
-      "Verify routing: look for missing routes, flapping neighbours or a changed next hop toward the control centre.",
-      "Measure end-to-end loss and latency from the control centre to the gateway.",
-      "Trace the path to an unreachable RTU to find the failing hop.",
-      "Review the log buffer for interface flaps, BGP/OSPF neighbour resets or route withdrawals around the alarm time.",
-      "If the primary WAN link is the cause, fail over to the backup link per site procedure and keep monitoring."
+      "Restore visibility first: telemetry is degraded, so equipment readings may be stale or incomplete.",
+      "Run the network checks below to recover the SCADA path to SS-01.",
+      "Once telemetry is trustworthy, verify the asset on site: dispatch the field crew to check the transformer cooling, oil level and relay event logs.",
+      "Compare the field readings with the recovered telemetry, and check load against the 30 MW rating.",
+      "Coordinate a load transfer with the dispatcher if the physical fault is confirmed."
      ],
      "cli": [
       "display interface brief",
@@ -16946,8 +16946,8 @@
    },
    "expected": {
     "engine": "local",
-    "fault_class": "network",
-    "confidence": 0.82,
+    "fault_class": "compound",
+    "confidence": 0.69,
     "scores": {
      "temp": 0.35,
      "voltage": 0,
@@ -16960,19 +16960,19 @@
     "contributing": [
      "latency",
      "loss",
-     "rtus"
+     "rtus",
+     "load",
+     "temp"
     ],
-    "summary": "Network layer fault: WAN latency, packet loss, RTU availability degraded while substation equipment readings are normal.",
+    "summary": "Compound fault: network (WAN latency, packet loss, RTU availability) and equipment (load, transformer temperature) both abnormal. Restore visibility first.",
     "playbook": {
-     "layer": "network",
+     "layer": "compound",
      "steps": [
-      "Confirm the alarm is network-side: transformer temperature, bus voltage and load are within normal bands.",
-      "Log in to the SS-01 gateway and check physical/link state and error counters on the WAN uplink.",
-      "Verify routing: look for missing routes, flapping neighbours or a changed next hop toward the control centre.",
-      "Measure end-to-end loss and latency from the control centre to the gateway.",
-      "Trace the path to an unreachable RTU to find the failing hop.",
-      "Review the log buffer for interface flaps, BGP/OSPF neighbour resets or route withdrawals around the alarm time.",
-      "If the primary WAN link is the cause, fail over to the backup link per site procedure and keep monitoring."
+      "Restore visibility first: telemetry is degraded, so equipment readings may be stale or incomplete.",
+      "Run the network checks below to recover the SCADA path to SS-01.",
+      "Once telemetry is trustworthy, verify the asset on site: dispatch the field crew to check the transformer cooling, oil level and relay event logs.",
+      "Compare the field readings with the recovered telemetry, and check load against the 30 MW rating.",
+      "Coordinate a load transfer with the dispatcher if the physical fault is confirmed."
      ],
      "cli": [
       "display interface brief",
