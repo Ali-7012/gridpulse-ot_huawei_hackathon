@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* GridPulse OT — control-room theme tokens (Tailwind v4: no tailwind.config.js needed) */
+@theme {
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-slate-950 text-slate-200 antialiased;
+}
