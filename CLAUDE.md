@@ -125,7 +125,7 @@ Response:
   - `src/lib/inference.js`: `classify(sample, window)` → if `VITE_HUAWEI_FG_URL` set, POST with ~3 s timeout; on no URL / error / timeout → local engine. Response's `engine` field drives the UI badge.
   - UI: triage panel (class, confidence bar, contributing metrics, summary, playbook with copyable CLI) + incident audit log (timestamped class changes, scenario injections).
 - [x] **Phase 2b (local)** — `functiongraph/index.py`: Python 3.9 `handler(event, context)` implementing the same contract + logic as `localEngine.js`, returning APIG-style `{statusCode, headers (incl. CORS), body}`. Plus `functiongraph/test_local.py` that runs all 4 scenarios through the handler and prints results. No external dependencies.
-- [ ] **Phase 2c (local)** — `modelarts/`: a notebook/script that generates labelled data from the simulator scenarios and fits/evaluates thresholds or a small classifier (report real precision/recall — never invent numbers). Runnable locally now; re-run on ModelArts once access is available.
+- [x] **Phase 2c (local)** — `modelarts/`: a notebook/script that generates labelled data from the simulator scenarios and fits/evaluates thresholds or a small classifier (report real precision/recall — never invent numbers). Runnable locally now; re-run on ModelArts once access is available.
 - [ ] **Phase 3 (Huawei Cloud, once access is granted)** — create FunctionGraph function (Python 3.9) from `functiongraph/index.py` + APIG HTTP trigger; set `VITE_HUAWEI_FG_URL` in `.env`; `npm run build`; upload `dist/` to OBS bucket with static website hosting; verify CORS end-to-end; run the ModelArts notebook on ModelArts; screenshot each service for the submission.
 - [ ] **Phase 4** — record demo video, update entry form links.
 
