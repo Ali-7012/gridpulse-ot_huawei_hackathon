@@ -31,3 +31,7 @@ __pycache__/
 *.pyc
 modelarts/data/
 .venv/
+
+# Submission documents / forms (may contain student IDs, emails) - never commit
+*.docx
+*.doc

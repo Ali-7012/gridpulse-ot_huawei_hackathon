@@ -157,3 +157,5 @@ npm run build    # must pass before every commit
 - If the user says to push after each phase for a session, follow that for the rest of that session only.
 - If the folder isn't a git repo yet, run `git init`, set branch `main`, and make an initial commit before starting work.
 - Never commit `.env`, `node_modules/`, or `dist/`.
+- **Never commit submission documents (`.docx` entry forms etc.) or any file containing student IDs, emails or other personal data.** `*.docx` is git-ignored.
+- **Always run `git status` and review it before staging. Never use `git add -A` / `git add .` blindly** — stage explicit paths (`git add src/ docs/ ...`) and re-check `git status` before committing.
