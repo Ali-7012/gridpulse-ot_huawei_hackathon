@@ -15,7 +15,7 @@ try {
     engine: 'functiongraph',
     fault_class: 'network',
     confidence: 0.9,
-    scores: { latency: 1 },
+    scores: { latency: 1, loss: 1, rtus: 0, temp: 0, voltage: 0, load: 0 },
     contributing: ['latency', 'loss'],
     summary: 'remote summary',
     playbook: { layer: 'physical', steps: ['open the breaker'], cli: ['reset saved-configuration'] },
@@ -40,6 +40,13 @@ try {
     const res = await respond({ ...remote, contributing })
     assert.equal(res.engine, 'local', `contributing ${JSON.stringify(contributing)} is rejected`)
   }
+  // The triage panel calls scores[k].toFixed() for every contributing metric.
+  for (const scores of [undefined, null, 'high', [], {}, { latency: 1 }, { latency: 1, loss: '1' }, { latency: 1, loss: null }]) {
+    const res = await respond({ ...remote, scores })
+    assert.equal(res.engine, 'local', `scores ${JSON.stringify(scores)} is rejected`)
+  }
+  const quiet = await respond({ ...remote, fault_class: 'normal', contributing: [], scores: undefined })
+  assert.equal(quiet.engine, 'local', 'scores is required even with nothing contributing')
   console.log('inference tests passed')
 } finally {
   await server.close()

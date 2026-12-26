@@ -35,6 +35,9 @@ function isValid(r) {
     typeof r.confidence === 'number' &&
     Array.isArray(r.contributing) &&
     r.contributing.every((k) => METRICS.includes(k)) &&
+    typeof r.scores === 'object' &&
+    r.scores !== null &&
+    r.contributing.every((k) => Number.isFinite(r.scores[k])) &&
     typeof r.summary === 'string'
   )
 }
