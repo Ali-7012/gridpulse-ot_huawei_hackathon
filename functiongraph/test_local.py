@@ -105,6 +105,48 @@ check(res["statusCode"] == 400, "bad base64 -> 400")
 res = index.handler({"httpMethod": "GET"}, None)
 check(res["statusCode"] == 405, "GET -> 405")
 
+# 6. Oversized, huge-number and deeply nested bodies are client errors, never a crash.
+def status_of(body, **event_extra):
+    try:
+        return index.handler(dict({"httpMethod": "POST", "body": body}, **event_extra), None)["statusCode"]
+    except Exception as exc:  # an uncaught error is what APIG would report as a 500
+        return type(exc).__name__
+
+
+def padded(size, char="a"):
+    """A valid request padded to exactly `size` UTF-8 bytes (or just under, for multibyte chars)."""
+    base = dict(sample_req, pad="")
+    empty = len(json.dumps(base, ensure_ascii=False).encode("utf-8"))
+    base["pad"] = char * ((size - empty) // len(char.encode("utf-8")))
+    return json.dumps(base, ensure_ascii=False)
+
+
+def b64_of(text):
+    return base64.b64encode(text.encode("utf-8")).decode("ascii")
+
+
+LIMIT = 64 * 1024
+valid = json.dumps(sample_req["sample"])
+huge = json.dumps(dict(sample_req["sample"], temp="HUGE"))
+hardening = {
+    "exactly 64 KB": (200, status_of(padded(LIMIT))),
+    "64 KB + 1 byte": (400, status_of(padded(LIMIT + 1))),
+    "over 64 KB in bytes, not characters": (400, status_of(padded(LIMIT + 4, "\u00e9"))),
+    "base64 of exactly 64 KB": (200, status_of(b64_of(padded(LIMIT)), isBase64Encoded=True)),
+    "base64 flag on a non-string body": (400, status_of(5, isBase64Encoded=True)),
+    "base64 over 64 KB": (400, status_of(b64_of(padded(LIMIT + 1)), isBase64Encoded=True)),
+    "lone surrogate": (200, status_of(json.dumps(dict(sample_req, pad="X")).replace("X", "\ud800"))),
+    "integer 10**400": (400, status_of('{"sample": %s}' % huge.replace('"HUGE"', "1" + "0" * 400))),
+    "1e400": (400, status_of('{"sample": %s}' % huge.replace('"HUGE"', "1e400"))),
+    "opposite 10**308 samples": (400, status_of(json.dumps({
+        "sample": dict(sample_req["sample"], temp=10**308, ts=2),
+        "window": [dict(sample_req["sample"], temp=-(10**308), ts=1)],
+    }))),
+    "deeply nested": (400, status_of('{"sample": %s, "extra": %s%s}' % (valid, "[" * 30000, "]" * 30000))),
+}
+for label, (want, got) in hardening.items():
+    check(got == want, "%s: expected %s got %s" % (label, want, got))
+
 print("%d cases, %d checks, %d failures" % (len(CASES), checks, len(failures)))
 for f in failures[:30]:
     print("FAIL:", f)

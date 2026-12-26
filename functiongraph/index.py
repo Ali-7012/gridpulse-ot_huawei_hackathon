@@ -18,6 +18,8 @@ PHYS_EARLY = 0.3      # physical activation level while a network fault is activ
 EXPECTED_TICK_MS = 2000
 NOMINAL_KV = 13.8
 MAX_WINDOW = 20
+MAX_BODY_BYTES = 64 * 1024
+MAX_ABS_VALUE = 1e15  # far above any reading or ms timestamp; keeps the rate maths within float range
 
 CORS_HEADERS = {
     "Content-Type": "application/json",
@@ -250,8 +252,14 @@ class BadRequest(ValueError):
     pass
 
 
+def _check_size(raw, limit=MAX_BODY_BYTES):
+    if len(raw) > limit:
+        raise BadRequest("Body is larger than 64 KB")
+
+
 def _is_number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    # The range test also rejects NaN and infinity, and never converts a huge int to float.
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and -MAX_ABS_VALUE <= v <= MAX_ABS_VALUE
 
 
 def _validate_sample(s, where):
@@ -262,7 +270,7 @@ def _validate_sample(s, where):
         if f not in s:
             raise BadRequest("%s is missing field '%s'" % (where, f))
         if not _is_number(s[f]):
-            raise BadRequest("%s.%s must be a finite number" % (where, f))
+            raise BadRequest("%s.%s must be a finite number within +/-1e15" % (where, f))
         out[f] = s[f]
     return out
 
@@ -275,14 +283,23 @@ def _parse_body(event):
         data = body
     else:
         if event.get("isBase64Encoded"):
+            if not isinstance(body, str):
+                raise BadRequest("Body is flagged isBase64Encoded but is not a string")
+            _check_size(body, (MAX_BODY_BYTES + 2) // 3 * 4)  # before spending memory on decoding
             try:
-                body = base64.b64decode(body).decode("utf-8")
+                raw = base64.b64decode(body)
+                body = raw.decode("utf-8")
             except Exception:
                 raise BadRequest("Body is flagged isBase64Encoded but is not valid base64/UTF-8")
+            _check_size(raw)
+        elif isinstance(body, str):
+            _check_size(body.encode("utf-8", "surrogatepass"))
         try:
             data = json.loads(body)
         except (ValueError, TypeError):
             raise BadRequest("Body is not valid JSON")
+        except RecursionError:
+            raise BadRequest("Body is nested too deeply")
     if not isinstance(data, dict):
         raise BadRequest("Body must be a JSON object")
     return data

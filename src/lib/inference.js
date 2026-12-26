@@ -2,6 +2,7 @@
 // The FunctionGraph endpoint is read from the build-time env var only; never hardcode it.
 // classify() calls it when set; on no URL / error / timeout / bad response it uses the local engine.
 import { localClassify } from './localEngine'
+import { getPlaybook } from './playbooks'
 
 export const FG_URL = (import.meta.env.VITE_HUAWEI_FG_URL || '').trim()
 
@@ -15,6 +16,7 @@ export const INFERENCE_LABELS = {
 const TIMEOUT_MS = 3000
 const SITE = 'SS-01'
 const FAULT_CLASSES = ['normal', 'network', 'physical', 'compound']
+const METRICS = ['latency', 'loss', 'rtus', 'temp', 'voltage', 'load']
 
 const toContractSample = (s) => ({
   ts: s.ts,
@@ -32,9 +34,8 @@ function isValid(r) {
     FAULT_CLASSES.includes(r.fault_class) &&
     typeof r.confidence === 'number' &&
     Array.isArray(r.contributing) &&
-    typeof r.summary === 'string' &&
-    r.playbook &&
-    Array.isArray(r.playbook.steps)
+    r.contributing.every((k) => METRICS.includes(k)) &&
+    typeof r.summary === 'string'
   )
 }
 
@@ -56,7 +57,8 @@ export async function classify(sample, window) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
       if (!isValid(data)) throw new Error('invalid response shape')
-      return { ...data, engine: 'functiongraph' }
+      // Operators copy these commands, so they only ever come from the bundled playbooks, never the network.
+      return { ...data, playbook: getPlaybook(data.fault_class), engine: 'functiongraph' }
     } catch {
       // fall through to the local engine
     } finally {

@@ -72,4 +72,4 @@ python functiongraph/test_local.py
 
 Request `POST`: `{ "site", "sample": {ts,temp,voltage,load,latency,loss,rtus}, "window": [≤20 samples] }`.
 Response 200: `{ engine: "functiongraph", fault_class, confidence, scores, contributing, summary, playbook }`.
-Errors: `400 {"error": "..."}` for bad input, `405` for non-POST methods. Every response carries the CORS headers.
+Errors: `400 {"error": "..."}` for bad input (including bodies over 64 KB, numbers beyond ±1e15 and too deeply nested JSON), `405` for non-POST methods. Every response carries the CORS headers.
